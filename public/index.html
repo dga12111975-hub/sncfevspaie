@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Planning EVS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+
+<header class="top"><div class="wrap">
+  <div class="brand">
+    <h1>Planning EVS</h1>
+    <div class="year" role="group" aria-label="Année">
+      <button type="button" id="y-prev" aria-label="Année précédente">‹</button>
+      <output id="y-val" for="y-prev y-next"></output>
+      <button type="button" id="y-next" aria-label="Année suivante">›</button>
+    </div>
+  </div>
+  <div class="who" id="who" hidden><span id="who-name"></span><span class="badge" id="who-role" hidden>Admin</span><span class="sync" id="sync" role="status"></span><button type="button" class="btn" id="logout">Déconnexion</button></div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Vues" hidden>
+    <button type="button" role="tab" id="t-planning" data-tab="planning">Planning</button>
+    <button type="button" role="tab" id="t-comptes" data-tab="comptes">Comptes</button>
+    <button type="button" role="tab" id="t-mois" data-tab="mois">Mois</button>
+    <button type="button" role="tab" id="t-paie" data-tab="paie">Paie</button>
+    <button type="button" role="tab" id="t-admin" data-tab="admin" hidden>Admin</button>
+  </nav>
+</div></header>
+<div class="notice" id="notice" hidden><div class="wrap"><span id="notice-msg"></span><span class="btns" id="notice-btns"></span></div></div>
+
+<main class="wrap">
+<section id="v-login" class="login" hidden>
+  <h2 id="login-title">Connexion</h2>
+  <p class="lede">Connectez-vous avec votre adresse e-mail et votre mot de passe.</p>
+  <div class="panel"><form class="form" id="login-form" novalidate>
+    <label>Adresse e-mail<input type="email" id="lg-email" autocomplete="username" required></label>
+    <label>Mot de passe<input type="password" id="lg-pass" autocomplete="current-password" required></label>
+    <p class="msg" id="lg-msg" role="alert"></p>
+    <div class="btns"><button type="submit" class="btn pri" id="lg-submit">Se connecter</button>
+    <button type="button" class="linklike" id="lg-toggle" hidden>Créer un compte</button></div>
+  </form></div>
+</section>
+<div id="app" hidden>
+
+<section id="v-planning" hidden aria-labelledby="t-planning">
+  <div class="head">
+    <div><h2>Planning de l'année</h2>
+    <p class="lede">Cliquez sur un jour pour ouvrir sa saisie. Les jours fériés sont déjà marqués F.</p></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="panel scroll"><table class="plan" id="plan"></table></div>
+  <h3 style="margin-top:1.4rem">Décompte par mois</h3>
+  <div class="panel scroll"><table class="stats" id="stats"></table></div>
+</section>
+
+<section id="v-mois" hidden aria-labelledby="t-mois">
+  <div class="mnav">
+    <div class="stepper">
+      <button type="button" id="m-prev" aria-label="Mois précédent">‹</button>
+      <button type="button" id="m-next" aria-label="Mois suivant">›</button>
+    </div>
+    <h2 id="m-title"></h2>
+    <div class="pills" id="m-pills" role="group" aria-label="Choisir le mois"></div>
+  </div>
+  <div class="panel strip" id="m-strip">
+    <div><small>Variable EVS</small><b id="s-evs"></b></div>
+    <div><small>Total brut</small><b id="s-total"></b></div>
+    <div><small>Net estimé</small><b id="s-net"></b></div>
+    <div><small>Détail</small><a id="s-go" role="button" tabindex="0">Voir la paie du mois</a></div>
+  </div>
+  <div class="panel">
+    <div class="mwrap"><table class="mt" id="mt"></table></div>
+    <div class="mtotals" id="m-totals"></div>
+  </div>
+</section>
+
+<section id="v-paie" hidden aria-labelledby="t-paie">
+  <div class="head">
+    <div><h2>Paie de l'année</h2>
+    <p class="lede">Les quantités viennent de la saisie des jours. Choisissez un mois pour voir le détail et compléter ce qui se saisit à la main.</p></div>
+  </div>
+  <div class="cols">
+    <div class="panel scroll"><table class="pay" id="pay-sum"></table></div>
+    <div class="panel detail" id="pay-detail"></div>
+  </div>
+</section>
+
+<section id="v-comptes" hidden aria-labelledby="t-comptes">
+  <div class="head">
+    <div><h2>Comptes</h2>
+    <p class="lede">Votre compte et, pour l'administrateur, la gestion des comptes.</p></div>
+  </div>
+  <div class="cols">
+    <div class="panel detail"><h3>Mon compte</h3>
+      <table class="dl"><tbody>
+        <tr><th class="l">E-mail</th><td class="l" id="acc-name"></td></tr>
+        <tr><th class="l">Rôle</th><td class="l" id="acc-role"></td></tr>
+      </tbody></table>
+      <h3 style="margin-top:1.3rem">Changer mon mot de passe</h3>
+      <form class="form" id="pw-form" novalidate>
+        <label>Mot de passe actuel<input type="password" id="pw-old" autocomplete="current-password"></label>
+        <label>Nouveau mot de passe (10 caractères minimum)<input type="password" id="pw-new" autocomplete="new-password"></label>
+        <label>Confirmer le nouveau mot de passe<input type="password" id="pw-new2" autocomplete="new-password"></label>
+        <p class="msg" id="pw-msg" role="status"></p>
+        <div class="btns"><button type="submit" class="btn pri">Changer le mot de passe</button></div>
+      </form>
+    </div>
+    <div class="panel detail" id="acc-admin" hidden><h3>Comptes</h3><div class="scroll"><table class="dl" id="adm-members"></table></div>
+      <form class="form" id="reset-form" novalidate hidden style="margin-top:1rem">
+        <label id="reset-label">Nouveau mot de passe<input type="text" id="reset-pw" autocomplete="off"></label>
+        <div class="btns"><button type="submit" class="btn pri">Enregistrer</button><button type="button" class="btn" id="reset-cancel">Annuler</button></div>
+      </form>
+      <p class="msg" id="adm-msg" role="status" style="font-size:.85rem;color:var(--muted);margin:.7rem 0 0"></p>
+      <h3 style="margin-top:1.3rem">Ajouter un compte</h3>
+      <form class="form" id="add-form" novalidate>
+        <label>Adresse e-mail<input type="email" id="add-email" autocomplete="off"></label>
+        <label>Mot de passe provisoire (10 caractères minimum)<input type="text" id="add-pw" autocomplete="off"></label>
+        <label>Rôle<select id="add-role"><option value="user">Utilisateur</option><option value="admin">Administrateur</option></select></label>
+        <p class="msg" id="add-msg" role="status"></p>
+        <div class="btns"><button type="submit" class="btn pri">Ajouter le compte</button></div>
+      </form>
+      <p class="hint">Transmettez le mot de passe provisoire à la personne par un autre moyen que ce site. Elle pourra le changer depuis son onglet Comptes.</p>
+    </div>
+  </div>
+</section>
+
+<section id="v-admin" hidden aria-labelledby="t-admin">
+  <div class="head">
+    <div><h2>Administration</h2>
+    <p class="lede">Les tarifs et le salaire de base par défaut valent pour tous les comptes. Le planning et la paie de chaque personne restent privés : l'application ne les montre pas à l'administrateur.</p></div>
+  </div>
+  <div class="panel detail" style="max-width:34rem"><h3>Tarifs communs</h3><table class="dl" id="adm-rates"></table><p class="hint" id="adm-status" role="status"></p></div>
+</section>
+
+<details class="panel backup" id="backup">
+  <summary>Sauvegarde des données</summary>
+  <p>Copiez le texte ci-dessous pour garder une copie de l'année affichée, ou collez une sauvegarde pour la restaurer (les sauvegardes de l'ancienne version fonctionnent aussi).</p>
+  <textarea id="bk-text" spellcheck="false" aria-label="Contenu de la sauvegarde"></textarea>
+  <div class="btns">
+    <button type="button" class="btn pri" id="bk-copy">Copier</button>
+    <button type="button" class="btn" id="bk-restore">Restaurer depuis le texte</button>
+    <button type="button" class="btn warn" id="bk-clear">Effacer l'année</button>
+    <span class="status" id="bk-status" role="status"></span>
+  </div>
+</details>
+</div>
+</main>
+
+
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "planning-evs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Planning et paie EVS avec comptes e-mail et mot de passe",
+  "engines": { "node": ">=22.13" },
+  "scripts": { "start": "node server.js" }
+}
